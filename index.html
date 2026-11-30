@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Overtimely: hours, overtime and tips tracker</title>
-  <meta name="description" content="An hours tracker for hourly and tipped workers. Clock in, count every tip and see what your overtime pays, week by week. Free, with no account and no ads. Coming soon to iPhone and Android.">
+  <meta name="description" content="An hours tracker for hourly and tipped workers. Clock in, count every tip and see what your overtime pays, week by week. Free, with no account and no ads. On the App Store for iPhone; coming soon to Android.">
   <link rel="canonical" href="https://overtimely.karmafy.com.au/">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#F6F7F4" media="(prefers-color-scheme: light)">
@@ -189,6 +189,9 @@
     .hero .lead { margin-top: clamp(20px, 3vw, 32px); }
     .terms { margin-top: 14px; color: var(--ink); font-weight: 600; }
     .avail { margin-top: clamp(28px, 4vw, 44px); display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
+    .store { display: inline-block; border-radius: 9px; line-height: 0; }
+    .store img { display: block; width: auto; height: 48px; }
+    .end .store img { height: 56px; }
     .soon { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; }
     .soon::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 0 color-mix(in srgb, var(--green) 50%, transparent); animation: beat 2.4s ease-out infinite; }
     @keyframes beat { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--green) 45%, transparent); } 70%, 100% { box-shadow: 0 0 0 12px transparent; } }
@@ -566,9 +569,10 @@
         <h1 id="hero-h"><span class="w" style="--i:0">See</span> <span class="w w-ot" style="--i:1">overtime</span> <span class="w" style="--i:2">coming.</span></h1>
         <p class="lead">An hours tracker for hourly and tipped workers. Clock in, count every tip, and know what your overtime pays, week by week.</p>
         <p class="terms">Free, with no account, no ads and no limit on entries.</p>
-        <!-- Availability. At release, replace this block (and the one in the last section) with the store links. -->
+        <!-- Availability. When the Android app is out, replace "Coming soon to Android" here and in the last section with the Google Play link. -->
         <div class="avail">
-          <p class="soon">Coming soon to iPhone and Android</p>
+          <a class="store" href="https://apps.apple.com/app/id6840862412"><img src="img/app-store-badge.svg" width="144" height="48" alt="Download on the App Store"></a>
+          <p class="soon">Coming soon to Android</p>
           <a class="btn" href="#week">See a week add up</a>
         </div>
       </div>
@@ -838,7 +842,7 @@
     </div>
   </section>
 
-  <!-- End. At release, replace the availability line with the store links. -->
+  <!-- End. The App Store badge; add the Google Play link when the Android app is out. -->
   <section class="end" aria-labelledby="end-h">
     <div class="end-in">
       <svg class="mark" viewBox="0 0 1024 1024" aria-hidden="true" focusable="false" data-reveal>
@@ -851,8 +855,9 @@
         <circle cx="512" cy="512" r="46" fill="#fff"/>
         <circle cx="512" cy="512" r="15" fill="#0E7450"/>
       </svg>
-      <h2 id="end-h">Coming soon to iPhone and Android.</h2>
-      <p>Free, with no account and no ads.</p>
+      <h2 id="end-h">Get Overtimely for iPhone.</h2>
+      <a class="store" href="https://apps.apple.com/app/id6840862412"><img src="img/app-store-badge.svg" width="168" height="56" alt="Download on the App Store"></a>
+      <p>Free, with no account and no ads. Coming soon to Android.</p>
       <p>Questions? Email <a href="mailto:support@karmafy.com.au">support@karmafy.com.au</a>.</p>
     </div>
   </section>
