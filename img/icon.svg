@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Flat web version of ios/Overtimely/Overtimely/AppIcon.icon (light appearance). -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1B946A"/>
+      <stop offset="1" stop-color="#08573B"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="230" fill="url(#bg)"/>
+  <circle cx="512" cy="512" r="316" fill="none" stroke="#fff" stroke-width="80"/>
+  <path d="M 512 196 A 316 316 0 0 1 823.2 457.13" fill="none" stroke="#FFB547" stroke-width="80" stroke-linecap="round"/>
+  <line x1="512" y1="512" x2="392.27" y2="425" stroke="#fff" stroke-width="54" stroke-linecap="round"/>
+  <line x1="512" y1="512" x2="732.6" y2="473.1" stroke="#fff" stroke-width="40" stroke-linecap="round"/>
+  <circle cx="512" cy="512" r="46" fill="#fff"/>
+  <circle cx="512" cy="512" r="15" fill="#0E7450"/>
+</svg>
