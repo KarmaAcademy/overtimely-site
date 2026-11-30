@@ -17,7 +17,8 @@
   <meta property="og:image:width" content="1024">
   <meta property="og:image:height" content="500">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Crect width='1024' height='1024' rx='230' fill='%230E7450'/%3E%3Ccircle cx='512' cy='512' r='250' fill='none' stroke='%23fff' stroke-width='58'/%3E%3Cpath d='M512 262A250 250 0 0 1 753.5 447.3' fill='none' stroke='%23FFC46B' stroke-width='58' stroke-linecap='round'/%3E%3Cpath d='M512 512V352M512 512l169-45.3' stroke='%23fff' stroke-width='46' stroke-linecap='round'/%3E%3Ccircle cx='512' cy='512' r='34' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="img/icon.svg">
   <link rel="apple-touch-icon" href="img/icon-180.png">
   <!-- Served at https://overtimely.karmafy.com.au/. No trackers, cookies, fonts or other third-party files.
        One inline script runs the demo and the animations; every word on the page is there without it. -->
@@ -134,7 +135,7 @@
 
     /* ---------- The icon mark: the hand sweeps a lap, then past the hour ---------- */
     .mark { display: block; }
-    .mk-hand { transform-box: view-box; transform-origin: 512px 512px; transform: rotate(75deg); }
+    .mk-hand { transform-box: view-box; transform-origin: 512px 512px; transform: rotate(80deg); }
     .mk-arc { stroke-dasharray: 100 200; stroke-dashoffset: 0; }
     .js .top .mark .mk-hand { animation: mk-hand 1.7s .15s both; }
     .js .top .mark .mk-arc { animation: mk-arc 1.7s .15s both; }
@@ -145,7 +146,7 @@
     @keyframes mk-hand {
       0% { transform: rotate(0deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
       70% { transform: rotate(360deg); animation-timing-function: cubic-bezier(.2, .7, .3, 1); }
-      100% { transform: rotate(435deg); }
+      100% { transform: rotate(440deg); }
     }
     @keyframes mk-arc {
       0%, 70% { stroke-dashoffset: 100; opacity: 0; animation-timing-function: cubic-bezier(.2, .7, .3, 1); }
@@ -501,7 +502,7 @@
     .end-in { max-width: var(--max); margin: 0 auto; background: var(--field); color: var(--field-ink); border-radius: clamp(28px, 4vw, 48px); padding: clamp(56px, 9vw, 120px) var(--gutter); display: grid; justify-items: center; text-align: center; gap: 22px; position: relative; overflow: hidden; }
     .end-in::before { content: ""; position: absolute; inset: auto -10% -60% -10%; height: 100%; background: radial-gradient(closest-side, rgb(255 196 107 / .18), transparent); pointer-events: none; }
     .end .mark { width: clamp(120px, 20vw, 180px); height: auto; filter: drop-shadow(0 24px 30px rgb(0 0 0 / .3)); }
-    .end .mark rect { fill: #0E7450; stroke: rgb(255 255 255 / .22); stroke-width: 10px; }
+    .end .mark rect { stroke: rgb(255 255 255 / .22); stroke-width: 10px; }
     .end h2 { max-width: 14ch; }
     .end p { color: var(--field-ink-2); max-width: 40ch; font-size: 1.1rem; }
     .end a { color: var(--field-ink); font-weight: 650; }
@@ -510,7 +511,7 @@
     /* ---------- Footer ---------- */
     .foot { padding: 0 0 48px; font-size: .9rem; color: var(--ink-2); }
     .foot-in { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 28px; }
-    .foot nav { display: flex; gap: 22px; margin-top: 10px; }
+    .foot nav { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 10px; }
     .foot nav a { color: var(--ink); }
 
     /* ---------- Scroll-driven extras, where the browser has them ---------- */
@@ -537,12 +538,14 @@
   <div class="wrap top-in">
     <a class="brand" href="./">
       <svg class="mark" viewBox="0 0 1024 1024" aria-hidden="true" focusable="false">
-        <rect width="1024" height="1024" rx="230" fill="#0E7450"/>
-        <circle cx="512" cy="512" r="250" fill="none" stroke="#fff" stroke-width="58"/>
-        <path class="mk-arc" d="M 512 262 A 250 250 0 0 1 753.5 447.3" pathLength="100" fill="none" stroke="#FFC46B" stroke-width="58" stroke-linecap="round"/>
-        <line x1="512" y1="512" x2="512" y2="352" stroke="#fff" stroke-width="46" stroke-linecap="round"/>
-        <line class="mk-hand" x1="512" y1="512" x2="512" y2="337" stroke="#fff" stroke-width="46" stroke-linecap="round"/>
-        <circle cx="512" cy="512" r="34" fill="#fff"/>
+        <defs><linearGradient id="mk-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B946A"/><stop offset="1" stop-color="#08573B"/></linearGradient></defs>
+        <rect width="1024" height="1024" rx="230" fill="url(#mk-bg)"/>
+        <circle cx="512" cy="512" r="316" fill="none" stroke="#fff" stroke-width="80"/>
+        <path class="mk-arc" d="M 512 196 A 316 316 0 0 1 823.2 457.13" pathLength="100" fill="none" stroke="#FFB547" stroke-width="80" stroke-linecap="round"/>
+        <line x1="512" y1="512" x2="392.27" y2="425" stroke="#fff" stroke-width="54" stroke-linecap="round"/>
+        <line class="mk-hand" x1="512" y1="512" x2="512" y2="288" stroke="#fff" stroke-width="40" stroke-linecap="round"/>
+        <circle cx="512" cy="512" r="46" fill="#fff"/>
+        <circle cx="512" cy="512" r="15" fill="#0E7450"/>
       </svg>
       <span>Overtimely</span>
     </a>
@@ -839,12 +842,14 @@
   <section class="end" aria-labelledby="end-h">
     <div class="end-in">
       <svg class="mark" viewBox="0 0 1024 1024" aria-hidden="true" focusable="false" data-reveal>
-        <rect width="1024" height="1024" rx="230"/>
-        <circle cx="512" cy="512" r="250" fill="none" stroke="#fff" stroke-width="58"/>
-        <path class="mk-arc" d="M 512 262 A 250 250 0 0 1 753.5 447.3" pathLength="100" fill="none" stroke="#FFC46B" stroke-width="58" stroke-linecap="round"/>
-        <line x1="512" y1="512" x2="512" y2="352" stroke="#fff" stroke-width="46" stroke-linecap="round"/>
-        <line class="mk-hand" x1="512" y1="512" x2="512" y2="337" stroke="#fff" stroke-width="46" stroke-linecap="round"/>
-        <circle cx="512" cy="512" r="34" fill="#fff"/>
+        <defs><linearGradient id="mk-bg-end" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B946A"/><stop offset="1" stop-color="#08573B"/></linearGradient></defs>
+        <rect width="1024" height="1024" rx="230" fill="url(#mk-bg-end)"/>
+        <circle cx="512" cy="512" r="316" fill="none" stroke="#fff" stroke-width="80"/>
+        <path class="mk-arc" d="M 512 196 A 316 316 0 0 1 823.2 457.13" pathLength="100" fill="none" stroke="#FFB547" stroke-width="80" stroke-linecap="round"/>
+        <line x1="512" y1="512" x2="392.27" y2="425" stroke="#fff" stroke-width="54" stroke-linecap="round"/>
+        <line class="mk-hand" x1="512" y1="512" x2="512" y2="288" stroke="#fff" stroke-width="40" stroke-linecap="round"/>
+        <circle cx="512" cy="512" r="46" fill="#fff"/>
+        <circle cx="512" cy="512" r="15" fill="#0E7450"/>
       </svg>
       <h2 id="end-h">Coming soon to iPhone and Android.</h2>
       <p>Free, with no account and no ads.</p>
@@ -858,7 +863,7 @@
     <p>Estimates only - not legal or tax advice.</p>
     <p>Overtimely isn't affiliated with the IRS, the US Department of Labor or any government agency.</p>
     <p>Every figure is an estimate of gross pay from the hours and rates you enter. The pay rules come from the U.S. Department of Labor, the IRS and the California and Alaska labor departments, and the app shows the date of the rules it uses.</p>
-    <nav aria-label="Footer"><a href="privacy.html">Privacy policy</a><a href="support.html">Support</a></nav>
+    <nav aria-label="Footer"><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms of use</a><a href="support.html">Support</a></nav>
   </div>
 </footer>
 
