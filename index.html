@@ -1,22 +1,1074 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Overtimely</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Overtimely: hours, overtime and tips tracker</title>
+  <meta name="description" content="An hours tracker for hourly and tipped workers. Clock in, count every tip and see what your overtime pays, week by week. Free, with no account and no ads. Coming soon to iPhone and Android.">
   <link rel="canonical" href="https://overtimely.karmafy.com.au/">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F6F7F4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0E1411" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Overtimely: see overtime coming">
+  <meta property="og:description" content="Tips, hours and overtime, week by week. No account. No ads.">
+  <meta property="og:url" content="https://overtimely.karmafy.com.au/">
+  <meta property="og:image" content="https://overtimely.karmafy.com.au/img/og.png">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="500">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Crect width='1024' height='1024' rx='230' fill='%230E7450'/%3E%3Ccircle cx='512' cy='512' r='250' fill='none' stroke='%23fff' stroke-width='58'/%3E%3Cpath d='M512 262A250 250 0 0 1 753.5 447.3' fill='none' stroke='%23FFC46B' stroke-width='58' stroke-linecap='round'/%3E%3Cpath d='M512 512V352M512 512l169-45.3' stroke='%23fff' stroke-width='46' stroke-linecap='round'/%3E%3Ccircle cx='512' cy='512' r='34' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="img/icon-180.png">
+  <!-- Served at https://overtimely.karmafy.com.au/. No trackers, cookies, fonts or other third-party files.
+       One inline script runs the demo and the animations; every word on the page is there without it. -->
+  <script>document.documentElement.className = 'js';</script>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.5; margin: 0; padding: 24px 16px; background: #f4f1ea; color: #1c1b18; }
-    main { max-width: 680px; margin: 0 auto; }
-    h1 { font-size: 1.75rem; }
-    @media (prefers-color-scheme: dark) { body { background: #151513; color: #f1efe9; } a { color: #4fce9c; } }
+    /* ---------- Tokens: the app's own palette (docs/08-design/handoff.md) ---------- */
+    :root {
+      --paper: #F6F7F4;
+      --surface: #FFFFFF;
+      --ink: #111814;
+      --ink-2: #56615A;
+      --line: #E1E5DF;
+      --faint: rgb(17 24 20 / .13);
+      --green: #0E7450;
+      --on-green: #FFFFFF;
+      --soft: #DFF1E8;
+      --ot-ink: #8A4A00;
+      --ot-fill: #FFE9C7;
+      --amber: #FFC46B;
+      /* Overtime stripes, as on the app's bars: never colour alone. */
+      --sa: #8A4A00;
+      --sb: #FFE9C7;
+      --stripes: linear-gradient(-45deg, var(--sb) 25%, var(--sa) 25% 50%, var(--sb) 50% 75%, var(--sa) 75%);
+      /* The headline's striped word. */
+      --ha: #8A4A00;
+      --hb: #B8650A;
+      /* Green field (store direction A) and the privacy band. */
+      --field: #0E7450;
+      --field-ink: #FFFFFF;
+      --field-ink-2: #E3F4EB;
+      --field-line: rgb(255 255 255 / .2);
+      --receipt: #FFFFFF;
+      --shadow: 0 1px 2px rgb(17 24 20 / .05), 0 18px 40px -18px rgb(17 24 20 / .28);
+      --display: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --text: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --gutter: clamp(16px, 4vw, 40px);
+      --max: 1180px;
+      --hh: 64px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #0E1411;
+        --surface: #18211C;
+        --ink: #EAF1EC;
+        --ink-2: #A3B0A8;
+        --line: #28342D;
+        --faint: rgb(234 241 236 / .14);
+        --green: #4FCE9C;
+        --on-green: #062116;
+        --soft: #1A2E25;
+        --ot-ink: #FFC46B;
+        --ot-fill: #3B2A0C;
+        --sa: #FFC46B;
+        --sb: #3B2A0C;
+        --ha: #FFC46B;
+        --hb: #E39B35;
+        --field: #0F3D2C;
+        --field-ink: #EAF1EC;
+        --field-ink-2: #BFD6C9;
+        --field-line: rgb(234 241 236 / .16);
+        --receipt: #F4F2EC;
+        --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 22px 44px -20px rgb(0 0 0 / .7);
+      }
+    }
+
+    /* ---------- Base ---------- */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: calc(var(--hh) + 12px); }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 400 1.0625rem/1.55 var(--text);
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { display: block; max-width: 100%; height: auto; }
+    a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1.5px; }
+    p, ul, ol, dl, dd, figure, h1, h2, h3 { margin: 0; }
+    h1, h2, h3 { font-family: var(--display); text-wrap: balance; letter-spacing: -.03em; line-height: 1.02; }
+    p { text-wrap: pretty; }
+    button { font: inherit; color: inherit; }
+    :focus-visible { outline: 3px solid var(--green); outline-offset: 3px; border-radius: 8px; }
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
+    .num { font-family: var(--display); font-variant-numeric: tabular-nums; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .skip { position: absolute; left: 12px; top: -60px; z-index: 50; background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 10px; text-decoration: none; }
+    .skip:focus { top: 12px; }
+    h2 { font-size: clamp(2.3rem, 5.6vw, 4.4rem); font-weight: 800; }
+    .lead { font-size: clamp(1.1rem, 1.5vw, 1.3rem); color: var(--ink-2); max-width: 38ch; }
+
+    /* ---------- The week meter: the page itself is a 45-hour week ---------- */
+    .meter { position: fixed; inset: 0 0 auto; height: 4px; z-index: 40; pointer-events: none; }
+    .meter i, .meter b { position: absolute; top: 0; bottom: 0; left: 0; }
+    .meter i { width: 88.889%; background: var(--green); transform-origin: left; transform: scaleX(var(--reg, 0)); }
+    .meter b { left: 88.889%; width: calc(var(--ot, 0) * 11.111%); background: var(--stripes); background-size: 10px 10px; }
+    .no-js .meter { display: none; }
+
+    /* ---------- Header ---------- */
+    .top {
+      position: sticky; top: 0; z-index: 30; height: var(--hh);
+      background: color-mix(in srgb, var(--paper) 82%, transparent);
+      -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px);
+      border-bottom: 1px solid transparent; transition: border-color .3s;
+    }
+    .top.is-scrolled { border-bottom-color: var(--line); }
+    .top-in { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font: 750 1.2rem/1 var(--display); letter-spacing: -.02em; }
+    .brand .mark { width: 34px; height: 34px; }
+    .top nav { display: flex; gap: clamp(12px, 2.6vw, 28px); font-size: .95rem; }
+    .top nav a { text-decoration: none; color: var(--ink-2); padding: 6px 0; }
+    .top nav a:hover { color: var(--ink); }
+    @media (max-width: 479px) { .top nav .wide { display: none; } }
+
+    /* ---------- The icon mark: the hand sweeps a lap, then past the hour ---------- */
+    .mark { display: block; }
+    .mk-hand { transform-box: view-box; transform-origin: 512px 512px; transform: rotate(75deg); }
+    .mk-arc { stroke-dasharray: 100 200; stroke-dashoffset: 0; }
+    .js .top .mark .mk-hand { animation: mk-hand 1.7s .15s both; }
+    .js .top .mark .mk-arc { animation: mk-arc 1.7s .15s both; }
+    .js .mark[data-reveal]:not(.on) .mk-hand { transform: rotate(0deg); }
+    .js .mark[data-reveal]:not(.on) .mk-arc { opacity: 0; }
+    .js .mark[data-reveal].on .mk-hand { animation: mk-hand 2.2s both; }
+    .js .mark[data-reveal].on .mk-arc { animation: mk-arc 2.2s both; }
+    @keyframes mk-hand {
+      0% { transform: rotate(0deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+      70% { transform: rotate(360deg); animation-timing-function: cubic-bezier(.2, .7, .3, 1); }
+      100% { transform: rotate(435deg); }
+    }
+    @keyframes mk-arc {
+      0%, 70% { stroke-dashoffset: 100; opacity: 0; animation-timing-function: cubic-bezier(.2, .7, .3, 1); }
+      70.01% { opacity: 1; }
+      100% { stroke-dashoffset: 0; opacity: 1; }
+    }
+
+    /* ---------- Hero ---------- */
+    .hero { padding: clamp(28px, 5vw, 64px) 0 clamp(64px, 9vw, 128px); }
+    .hero-in { display: grid; gap: clamp(40px, 6vw, 72px); align-items: center; }
+    @media (min-width: 920px) { .hero-in { grid-template-columns: 1.08fr .92fr; } }
+    h1 {
+      font-size: clamp(3.3rem, 11vw, 7.6rem);
+      font-weight: 850;
+      letter-spacing: -.05em;
+      line-height: .94;
+    }
+    .w { display: inline-block; padding: .04em .03em .16em; margin: -.04em -.03em -.16em; }
+    .w-ot { color: var(--ot-ink); }
+    @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+      .w {
+        color: transparent;
+        background-image: linear-gradient(var(--faint), var(--faint)), linear-gradient(var(--ink), var(--ink));
+        background-position: right top, 0 0;
+        background-size: 0% 100%, auto;
+        background-repeat: no-repeat, repeat;
+        -webkit-background-clip: text; background-clip: text;
+      }
+      .w-ot {
+        background-image: linear-gradient(var(--faint), var(--faint)), linear-gradient(-45deg, var(--hb) 25%, var(--ha) 25% 50%, var(--hb) 50% 75%, var(--ha) 75%);
+        background-size: 0% 100%, .17em .17em;
+      }
+      .js .w { animation: sweep .6s calc(.3s + var(--i) * .42s) cubic-bezier(.65, 0, .35, 1) both; }
+      .js .w-ot { animation: sweep-ot .6s calc(.3s + var(--i) * .42s) cubic-bezier(.65, 0, .35, 1) both, march 1.1s linear 1.4s infinite; }
+    }
+    @keyframes sweep { from { background-size: 100% 100%, auto; } }
+    @keyframes sweep-ot { from { background-size: 100% 100%, .17em .17em; } }
+    @keyframes march { to { background-position: right top, .17em 0; } }
+
+    .hero .lead { margin-top: clamp(20px, 3vw, 32px); }
+    .terms { margin-top: 14px; color: var(--ink); font-weight: 600; }
+    .avail { margin-top: clamp(28px, 4vw, 44px); display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
+    .soon { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; }
+    .soon::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 0 color-mix(in srgb, var(--green) 50%, transparent); animation: beat 2.4s ease-out infinite; }
+    @keyframes beat { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--green) 45%, transparent); } 70%, 100% { box-shadow: 0 0 0 12px transparent; } }
+    .btn {
+      display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 22px;
+      border-radius: 999px; background: var(--green); color: var(--on-green);
+      font: 650 1rem/1 var(--text); text-decoration: none; border: 0; cursor: pointer;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--green) 70%, transparent); }
+    .btn:active { transform: translateY(1px); }
+
+    /* The stage: the store's green field, the phone, and a week dial. */
+    .stage { position: relative; display: grid; justify-items: center; padding: 36px 0 0; --pw: clamp(240px, 70vw, 318px); }
+    .stage::before {
+      content: ""; position: absolute; inset: 0 0 12%; border-radius: clamp(28px, 4vw, 44px);
+      background:
+        radial-gradient(120% 80% at 20% 0%, rgb(255 255 255 / .12), transparent 60%),
+        var(--field);
+    }
+    .js .stage .phone { animation: rise 1.1s .5s cubic-bezier(.2, .8, .2, 1) both; }
+    .js .stage .dial { animation: pop .8s 1.1s cubic-bezier(.3, 1.4, .5, 1) both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(56px) rotate(-2.5deg); } }
+    @keyframes pop { from { opacity: 0; transform: scale(.6) rotate(-30deg); } }
+    .dial { position: absolute; z-index: 2; width: clamp(76px, 18vw, 112px); top: clamp(-18px, -1.5vw, -10px); right: clamp(-6px, 2vw, 22px); filter: drop-shadow(0 10px 18px rgb(0 0 0 / .25)); }
+    .dial .d-hand { transform-box: view-box; transform-origin: 512px 512px; }
+    .stage figcaption { position: relative; margin-top: 18px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 16px; text-align: center; font-size: .92rem; color: var(--ink-2); }
+    .chip-btn {
+      border: 1.5px solid var(--line); background: var(--surface); border-radius: 999px; padding: 8px 16px;
+      font-weight: 600; font-size: .92rem; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .chip-btn:hover { border-color: var(--green); }
+    .chip-btn::before { content: ""; width: 18px; height: 10px; border-radius: 3px; background: var(--stripes); background-size: 8px 8px; }
+
+    /* ---------- Phone frame (generic) ---------- */
+    .phone {
+      position: relative; width: var(--pw, 300px); aspect-ratio: 1206 / 2622;
+      padding: calc(var(--pw, 300px) * .032); border-radius: calc(var(--pw, 300px) * .16);
+      background: #0D110F;
+      box-shadow: 0 0 0 1px rgb(255 255 255 / .08) inset, 0 40px 80px -30px rgb(6 33 22 / .55), 0 12px 24px -12px rgb(6 33 22 / .4);
+    }
+    .screen { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: calc(var(--pw, 300px) * .13); background: #F6F7F4; }
+    .screen img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+
+    /* ---------- The Today screen, rebuilt so its clock can run (always light, as in the app's screenshots) ---------- */
+    .today { container-type: inline-size; color: #111814; font-family: var(--text); }
+    .today .t-in { position: absolute; inset: 0; display: flex; flex-direction: column; }
+    .t-sb { display: flex; justify-content: space-between; align-items: center; padding: 5cqw 8cqw 0 12cqw; font: 650 4.4cqw/1 var(--text); }
+    .t-sb svg { width: 13cqw; height: auto; }
+    .t-gear { position: absolute; right: 4cqw; top: 15cqw; width: 11cqw; height: 11cqw; border-radius: 50%; background: #fff; box-shadow: 0 2cqw 5cqw rgb(17 24 20 / .1); display: grid; place-items: center; }
+    .t-gear svg { width: 6cqw; }
+    .t-title { margin: 17cqw 0 0 4.2cqw; font: 800 8.4cqw/1 var(--text); letter-spacing: -.02em; }
+    .t-job { margin: 4cqw 4.2cqw 0; font-size: 3.7cqw; color: #56615A; }
+    .t-on { margin-top: 4.5cqw; text-align: center; font: 600 3.8cqw/1 var(--text); color: #0E7450; }
+    .t-time { margin-top: 2.4cqw; text-align: center; font: 750 14cqw/1 var(--display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+    .t-since { margin-top: 3cqw; text-align: center; font-size: 3.7cqw; color: #56615A; line-height: 1.5; }
+    .t-since b { color: #111814; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .t-btn { margin: 0 4cqw; height: 13.6cqw; border-radius: 4.8cqw; display: flex; align-items: center; justify-content: center; gap: 2.6cqw; font: 600 4.3cqw/1 var(--text); }
+    .t-btn.out { margin-top: 3.6cqw; background: #0E7450; color: #fff; }
+    .t-btn.out i { width: 3.4cqw; height: 3.4cqw; border-radius: .5cqw; background: #fff; }
+    .t-btn.brk { margin-top: 2.6cqw; background: #DFF1E8; color: #0E7450; }
+    .t-btn.brk i { width: 3.4cqw; height: 3.4cqw; background: linear-gradient(90deg, #0E7450 0 35%, transparent 35% 65%, #0E7450 65%); border-radius: .4cqw; }
+    .t-card { margin: 2.6cqw 4cqw 0; padding: 4cqw; border-radius: 4.8cqw; background: #fff; transition: box-shadow .5s; }
+    .t-row { display: flex; justify-content: space-between; align-items: baseline; font: 600 4.1cqw/1.2 var(--text); }
+    .t-row small { font-size: 3.3cqw; color: #56615A; font-weight: 400; }
+    .t-row b { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .t-bar { position: relative; height: 2.8cqw; margin: 3cqw 0 2.6cqw; border-radius: 2cqw; background: #DFF1E8; overflow: hidden; display: flex; }
+    .t-bar i { height: 100%; }
+    .t-bar .r { background: #0E7450; border-radius: 2cqw; }
+    .t-bar .o { background: linear-gradient(-45deg, #FFE9C7 25%, #8A4A00 25% 50%, #FFE9C7 50% 75%, #8A4A00 75%); background-size: 2.4cqw 2.4cqw; border-radius: 0 2cqw 2cqw 0; }
+    .t-left { font-size: 3.3cqw; color: #56615A; }
+    .t-card.is-over .t-left { color: #8A4A00; font-weight: 650; }
+    .t-card.flash { box-shadow: 0 0 0 .8cqw #FFC46B; }
+    .t-shift { display: flex; justify-content: space-between; margin-top: 5cqw; font-size: 4.1cqw; }
+    .t-shift b { font-weight: 650; }
+    .t-tabs { position: absolute; left: 5cqw; right: 5cqw; bottom: 3cqw; height: 15cqw; border-radius: 8cqw; background: rgb(255 255 255 / .92); box-shadow: 0 1cqw 4cqw rgb(17 24 20 / .1); display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; padding: 1.2cqw; }
+    .t-tabs span { display: grid; justify-items: center; gap: 1cqw; font: 600 2.6cqw/1 var(--text); padding: 1.6cqw 0; border-radius: 7cqw; }
+    .t-tabs span.on { background: #E9EDE8; color: #0E7450; }
+    .t-tabs svg { width: 5.6cqw; height: 5.6cqw; }
+
+    /* ---------- The week: a 45-hour week, scrolled through day by day ---------- */
+    .week { padding-top: clamp(56px, 8vw, 112px); }
+    .week-head { display: grid; gap: 18px; }
+    .week-head .lead { max-width: 46ch; }
+    .week-grid { display: grid; gap: 36px; align-items: center; padding-top: 40px; padding-bottom: 40px; }
+    @media (min-width: 920px) { .week-grid { grid-template-columns: .9fr 1.1fr; gap: 64px; } }
+    .daynav { display: none; }
+    .days { list-style: none; padding: 0; display: grid; gap: 28px; }
+    .days .dname { display: block; font: 700 1rem/1 var(--display); color: var(--green); margin-bottom: 10px; }
+    .days h3 { font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 800; }
+    .days p { margin-top: 10px; color: var(--ink-2); max-width: 40ch; }
+
+    .week.is-scrolly .week-track { height: 470vh; }
+    .week.is-scrolly .week-stick { position: sticky; top: var(--hh); height: calc(100vh - var(--hh)); height: calc(100svh - var(--hh)); display: flex; align-items: center; }
+    .week.is-scrolly .week-grid { width: 100%; padding-top: 0; padding-bottom: 0; }
+    .week.is-scrolly .daynav { display: flex; gap: 6px; list-style: none; padding: 0; margin-bottom: 22px; }
+    .daynav li { font: 700 .9rem/1 var(--display); padding: 8px 12px; border-radius: 999px; color: var(--ink-2); background: var(--surface); border: 1px solid var(--line); transition: background .3s, color .3s, border-color .3s; }
+    .daynav li.done { color: var(--green); border-color: color-mix(in srgb, var(--green) 40%, var(--line)); }
+    .daynav li.is-on { background: var(--green); color: var(--on-green); border-color: var(--green); }
+    .daynav li.is-on.ot { background: var(--ot-fill); color: var(--ot-ink); border-color: var(--ot-ink); }
+    .week.is-scrolly .days { position: relative; min-height: 15.5em; gap: 0; }
+    .week.is-scrolly .days li { position: absolute; inset: 0 0 auto; opacity: 0; transform: translateY(18px); transition: opacity .45s, transform .45s cubic-bezier(.2, .8, .2, 1); pointer-events: none; }
+    .week.is-scrolly .days li.is-on { opacity: 1; transform: none; pointer-events: auto; }
+    @media (max-width: 919px) {
+      .week.is-scrolly .week-grid { gap: 18px; align-content: center; }
+      .week.is-scrolly .copycol { order: 2; }
+      .week.is-scrolly .days { min-height: 11.5em; }
+      .week.is-scrolly .days h3 { font-size: 1.45rem; }
+      .week.is-scrolly .days p { font-size: .98rem; }
+      .week.is-scrolly .daynav { margin-bottom: 14px; }
+      .daynav li { padding: 6px 9px; font-size: .8rem; }
+    }
+
+    .paycard { background: var(--surface); border-radius: 30px; padding: clamp(20px, 3vw, 32px); box-shadow: var(--shadow); border: 1px solid var(--line); }
+    .pc-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+    .pc-top b { font: 700 1.05rem/1.2 var(--display); }
+    .pc-top span { font-size: .85rem; color: var(--ink-2); }
+    .pc-lab { margin-top: 18px; text-align: center; font-size: .88rem; color: var(--ink-2); }
+    .pc-gross { text-align: center; font-size: clamp(2.6rem, 6vw, 3.8rem); font-weight: 800; letter-spacing: -.03em; line-height: 1.05; }
+    .pc-bar { position: relative; height: 16px; margin: 30px 0 12px; border-radius: 8px; background: var(--soft); }
+    .pc-bar i { position: absolute; top: 0; bottom: 0; }
+    .pc-bar .reg { left: 0; width: calc(var(--reg, 1) * 88.889%); background: var(--green); border-radius: 8px; }
+    .pc-bar .ot { left: 88.889%; width: calc(var(--ot, 1) * 11.111%); background: var(--stripes); background-size: 12px 12px; border-radius: 0 8px 8px 0; animation: march-bar 1s linear infinite; }
+    @keyframes march-bar { to { background-position: 12px 0; } }
+    .pc-bar .tick { position: absolute; left: 88.889%; top: -22px; bottom: -4px; width: 0; border-left: 2px dashed var(--ink-2); }
+    .pc-bar .tick span { position: absolute; top: -2px; left: 6px; font: 700 .75rem/1 var(--display); color: var(--ink-2); white-space: nowrap; }
+    .pc-status { min-height: 1.6em; font-size: .92rem; color: var(--ink-2); display: flex; align-items: center; gap: 8px; }
+    .paycard.over .pc-status { color: var(--ot-ink); font-weight: 700; }
+    .paycard.over .pc-status::before { content: ""; width: 22px; height: 12px; border-radius: 3px; background: var(--stripes); background-size: 8px 8px; }
+    .pc-rows { margin-top: 14px; display: grid; }
+    .pc-rows > div { display: grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: baseline; padding: 12px 10px; margin: 0 -10px; border-top: 1px solid var(--line); border-radius: 12px; transition: background .4s; }
+    .pc-rows dt { font-size: 1rem; }
+    .pc-rows dd { font: 700 1rem/1.2 var(--display); font-variant-numeric: tabular-nums; text-align: right; min-width: 5.2em; }
+    .paycard.over .pc-rows .otrow { background: var(--ot-fill); border-top-color: transparent; }
+    .paycard.over .pc-rows .otrow dt { color: var(--ot-ink); font-weight: 650; }
+    .pc-days { margin-top: 18px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .pc-days > div { display: grid; justify-items: center; gap: 6px; padding: 8px 2px 8px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper); transition: background .4s, border-color .4s; }
+    .pc-days b { font: 600 .8rem/1 var(--display); color: var(--ink-2); }
+    .pc-days .col { position: relative; width: 12px; height: clamp(54px, 9vh, 84px); border-radius: 6px; background: var(--soft); display: flex; flex-direction: column-reverse; overflow: hidden; }
+    .pc-days .col i { display: block; width: 100%; }
+    .pc-days .col .g { height: calc(var(--g, 1) * 100%); background: var(--green); }
+    .pc-days .col .s { height: calc(var(--s, 0) * 100%); background: var(--stripes); background-size: 8px 8px; }
+    .pc-days small { font: 700 .66rem/1 var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .pc-days > div.ot { background: var(--ot-fill); border-color: var(--ot-ink); }
+    .pc-days > div.ot b, .pc-days > div.ot small { color: var(--ot-ink); }
+    @media (max-width: 919px) {
+      .week.is-scrolly .paycard { padding: 16px 16px 14px; border-radius: 24px; }
+      .week.is-scrolly .pc-lab { margin-top: 8px; }
+      .week.is-scrolly .pc-gross { font-size: 2.4rem; }
+      .week.is-scrolly .pc-bar { margin-top: 26px; }
+      .week.is-scrolly .pc-rows > div { padding: 8px 10px; }
+      .week.is-scrolly .pc-days { margin-top: 10px; }
+      .pc-days small { font-size: .58rem; }
+    }
+    @media (max-width: 919px) and (max-height: 760px) {
+      .week.is-scrolly .pc-rows, .week.is-scrolly .pc-lab { display: none; }
+      .week.is-scrolly .pc-gross { margin-top: 6px; }
+    }
+
+    /* ---------- Paycheck: the working prints, line by line ---------- */
+    .pay { padding: clamp(80px, 11vw, 150px) 0; }
+    .pay-grid { display: grid; gap: 48px; align-items: center; }
+    @media (min-width: 920px) { .pay-grid { grid-template-columns: 1fr 1fr; gap: 72px; } }
+    .pay-copy { display: grid; gap: 18px; }
+    .pay-copy p { color: var(--ink-2); max-width: 44ch; }
+    .q { color: var(--ink); font-weight: 650; }
+    .printer { position: relative; width: min(100%, 440px); margin: 0 auto; padding-top: 18px; }
+    .slot { position: absolute; z-index: 2; top: 0; left: -16px; right: -16px; height: 38px; border-radius: 19px; background: #1A221D; box-shadow: inset 0 2px 0 rgb(255 255 255 / .08), 0 14px 24px -14px rgb(0 0 0 / .6); }
+    .slot::after { content: ""; position: absolute; left: 22px; right: 22px; bottom: 11px; height: 5px; border-radius: 3px; background: #050706; }
+    .slot::before { content: ""; position: absolute; right: 22px; top: 12px; width: 7px; height: 7px; border-radius: 50%; background: #4FCE9C; box-shadow: 0 0 10px #4FCE9C; }
+    .printer.on .slot { animation: hum .09s linear 30 .2s; }
+    @keyframes hum { 50% { transform: translateX(1px); } }
+    .feed { position: relative; padding: 20px 6px 0; filter: drop-shadow(0 18px 22px rgb(17 24 20 / .16)); }
+    .paper {
+      background: var(--receipt); color: #111814; padding: 30px 26px 46px;
+      -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 18px 100%;
+      mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 18px 100%;
+    }
+    .js .printer:not(.on) .paper { clip-path: inset(0 0 100% 0); }
+    .printer.on .paper { clip-path: inset(0 0 0 0); transition: clip-path 2.8s .2s steps(34, end); }
+    .pp-t { text-align: center; font: 700 1rem/1.3 var(--display); }
+    .pp-w { margin-top: 14px; font: 800 1.45rem/1.15 var(--display); letter-spacing: -.02em; }
+    .pp-s { margin-top: 6px; font-size: .85rem; color: #56615A; }
+    .lines { list-style: none; padding: 0; margin-top: 18px; border-top: 2px dashed #CFD5CF; }
+    .lines li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 11px 0; border-bottom: 1px solid #E8EBE6; font-size: .96rem; }
+    .lines li b { font: 700 .98rem/1.2 var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .lines li small { display: block; font-size: .78rem; color: #56615A; }
+    .lines li.total { border-bottom: 2px solid #111814; padding: 14px 0; }
+    .lines li.total span { font-weight: 700; }
+    .lines li.total b { font-size: 1.25rem; }
+    .lines li.gap { margin-top: 14px; border-top: 2px dashed #CFD5CF; }
+    .pp-f { margin-top: 16px; font-size: .78rem; color: #56615A; }
+
+    /* ---------- Tips ---------- */
+    .tips { padding: 0 0 clamp(80px, 11vw, 150px); }
+    .tips-grid { display: grid; gap: 48px; align-items: center; }
+    @media (min-width: 920px) { .tips-grid { grid-template-columns: 1fr 1fr; gap: 72px; } .tipcard { order: -1; } }
+    .tips-copy { display: grid; gap: 18px; }
+    .tips-copy p { color: var(--ink-2); max-width: 42ch; }
+    .tipcard { position: relative; width: min(100%, 460px); margin: 0 auto; background: var(--surface); border: 1px solid var(--line); border-radius: 30px; padding: clamp(20px, 3vw, 30px); box-shadow: var(--shadow); }
+    .tc-w { font: 700 1.05rem/1.2 var(--display); }
+    .tc-lab { margin-top: 16px; text-align: center; font-size: .88rem; color: var(--ink-2); }
+    .tc-gross { text-align: center; font-size: clamp(2.6rem, 6vw, 3.6rem); font-weight: 800; letter-spacing: -.03em; line-height: 1.05; }
+    .tc-sub { text-align: center; font-size: .88rem; color: var(--ink-2); }
+    .tc-drop { position: relative; height: 44px; margin-top: 8px; }
+    .tc-drop span { position: absolute; bottom: 0; left: var(--x); padding: 5px 11px; border-radius: 999px; background: var(--soft); color: var(--green); font: 700 .8rem/1 var(--display); opacity: 0; }
+    .tipcard.on .tc-drop span { animation: drop 1.15s calc(.2s + var(--i) * .22s) cubic-bezier(.3, 0, .4, 1) both; }
+    @keyframes drop {
+      0% { opacity: 0; transform: translateY(-34px); }
+      28% { opacity: 1; transform: translateY(0); }
+      40% { transform: translateY(-6px); }
+      55% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(34px) scale(.5); }
+    }
+    .tc-bar { display: flex; height: 16px; border-radius: 8px; overflow: hidden; gap: 3px; }
+    .tc-bar i { height: 100%; width: var(--w); transform-origin: left; }
+    .tc-bar .a { background: var(--green); border-radius: 8px 0 0 8px; }
+    .tc-bar .b { background: var(--stripes); background-size: 10px 10px; }
+    .tc-bar .c { background: var(--soft); box-shadow: inset 0 0 0 1.5px var(--green); border-radius: 0 8px 8px 0; }
+    .js .tipcard:not(.on) .tc-bar i { transform: scaleX(0); }
+    .tipcard.on .tc-bar i { transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+    .tipcard.on .tc-bar .a { transition-delay: .2s; }
+    .tipcard.on .tc-bar .b { transition-delay: .6s; }
+    .tipcard.on .tc-bar .c { transition-delay: 1.3s; transition-duration: 1s; }
+    .tc-rows { margin-top: 16px; display: grid; }
+    .tc-rows > div { display: grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--line); }
+    .tc-rows dd { font: 700 1rem/1.2 var(--display); font-variant-numeric: tabular-nums; text-align: right; }
+    .tc-rows small { display: block; font-size: .8rem; color: var(--ink-2); }
+    .tc-ph { margin-top: 6px; padding: 16px 18px; border-radius: 18px; background: var(--soft); display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .tc-ph span { font-weight: 650; }
+    .tc-ph b { font: 800 1.6rem/1 var(--display); color: var(--green); font-variant-numeric: tabular-nums; }
+
+    /* ---------- Tax time ---------- */
+    .tax { padding: 0 0 clamp(80px, 11vw, 150px); }
+    .tax-grid { display: grid; gap: 48px; align-items: center; }
+    @media (min-width: 920px) { .tax-grid { grid-template-columns: 1.1fr .9fr; gap: 72px; } }
+    .tax-copy { display: grid; gap: 18px; }
+    .tax-copy p { color: var(--ink-2); max-width: 44ch; }
+    .tax-copy .tax-note { display: inline-flex; gap: 10px; align-items: flex-start; padding: 12px 16px; border-radius: 16px; background: var(--soft); color: var(--ink); font-size: .92rem; max-width: 46ch; }
+    .tax-note svg { flex: none; width: 20px; height: 20px; margin-top: 1px; }
+    .tax-shot { display: grid; justify-items: center; --pw: clamp(230px, 62vw, 300px); }
+    .years { display: flex; gap: 8px; flex-wrap: wrap; }
+    .years span { font: 700 .95rem/1 var(--display); padding: 9px 14px; border-radius: 999px; border: 1.5px solid var(--line); color: var(--ink-2); }
+    .years span.now { border-color: var(--green); color: var(--green); }
+
+    /* ---------- Your hours stay yours (green band, with a time card) ---------- */
+    .own { background: var(--field); color: var(--field-ink); padding: clamp(80px, 11vw, 150px) 0; overflow: hidden; }
+    .own-grid { display: grid; gap: 56px; align-items: center; }
+    @media (min-width: 920px) { .own-grid { grid-template-columns: 1fr 1fr; gap: 80px; } }
+    .own-copy { display: grid; gap: 20px; }
+    .own-copy p { color: var(--field-ink-2); max-width: 44ch; }
+    .own-copy .first { color: var(--field-ink); font-size: clamp(1.15rem, 1.6vw, 1.35rem); }
+    .own-list { list-style: none; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--field-line); }
+    .own-list li { padding: 16px 0; border-bottom: 1px solid var(--field-line); color: var(--field-ink-2); }
+    .own-list li strong { display: block; color: var(--field-ink); font: 700 1.1rem/1.3 var(--display); margin-bottom: 4px; }
+    .own-copy a { color: var(--field-ink); font-weight: 650; }
+    .own :focus-visible { outline-color: var(--amber); }
+
+    .timecard { position: relative; width: min(100%, 470px); margin: 0 auto; background: #FBFAF5; color: #111814; border-radius: 10px; padding: 26px 24px 30px; box-shadow: 0 30px 60px -24px rgb(0 0 0 / .45); transform: rotate(-2deg); }
+    .timecard::before { content: ""; position: absolute; top: 12px; left: 50%; width: 46px; height: 8px; margin-left: -23px; border-radius: 4px; background: #D8DDD6; }
+    .tcd-head { display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; padding-bottom: 12px; border-bottom: 2px solid #111814; }
+    .tcd-head b { font: 800 1.35rem/1 var(--display); letter-spacing: -.02em; }
+    .tcd-head span { font-size: .82rem; color: #56615A; }
+    .tcd { width: 100%; border-collapse: collapse; margin-top: 4px; font-size: .9rem; }
+    .tcd th { text-align: left; font: 600 .74rem/1 var(--text); color: #56615A; padding: 10px 4px 8px; }
+    .tcd td { padding: 9px 4px; border-top: 1px solid #E3E6E0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .tcd td:first-child { font-weight: 650; }
+    .tcd .st { display: inline-block; font: 700 .88rem/1 var(--display); color: #0E7450; transform: rotate(var(--r, -2deg)); }
+    .tcd tfoot td { border-top: 2px solid #111814; font-weight: 800; font-family: var(--display); font-size: 1rem; }
+    .js .timecard:not(.on) .st { opacity: 0; }
+    .timecard.on .st { animation: stamp .42s calc(.25s + var(--i) * .16s) cubic-bezier(.3, 1.5, .5, 1) both; }
+    @keyframes stamp { from { opacity: 0; transform: scale(2.1) rotate(-10deg); } 60% { opacity: 1; } }
+    .kept {
+      position: absolute; right: -14px; bottom: -30px; padding: 10px 16px; border: 3px solid #8A4A00; border-radius: 10px;
+      color: #8A4A00; font: 800 1.05rem/1.1 var(--display); text-align: center; transform: rotate(-9deg);
+      background: #FFE9C7; box-shadow: 0 12px 24px -10px rgb(0 0 0 / .4);
+    }
+    .js .timecard:not(.on) .kept { opacity: 0; }
+    .timecard.on .kept { animation: slam .55s 2.2s cubic-bezier(.3, 1.6, .5, 1) both; }
+    @keyframes slam { from { opacity: 0; transform: scale(2.6) rotate(-20deg); } 55% { opacity: 1; transform: scale(.92) rotate(-8deg); } to { transform: rotate(-9deg); } }
+    .timecard.on { animation: thud .3s 2.35s both; }
+    @keyframes thud { 40% { transform: rotate(-2deg) translateY(4px); } }
+
+    /* ---------- Phones: a reel of real screens ---------- */
+    .phones { padding: clamp(80px, 11vw, 150px) 0 clamp(64px, 8vw, 110px); }
+    .phones-head { display: grid; gap: 18px; }
+    .reel-wrap { position: relative; margin-top: clamp(36px, 5vw, 56px); }
+    .reel { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-snap-type: x mandatory; padding: 10px 0 20px; }
+    .reel::-webkit-scrollbar { display: none; }
+    .reel-track { display: flex; list-style: none; margin: 0; padding: 0 var(--gutter); width: max-content; }
+    .reel-track li { flex: none; margin-right: clamp(18px, 2.4vw, 30px); scroll-snap-align: center; --pw: clamp(190px, 46vw, 250px); }
+    .reel-track figcaption { margin-top: 14px; text-align: center; font: 700 1.05rem/1.2 var(--display); }
+    .reel.is-moving { overflow: hidden; scroll-snap-type: none; -webkit-mask: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+    .reel.is-moving .reel-track { padding: 0; animation: reel 70s linear infinite; }
+    .reel.is-moving:hover .reel-track, .reel.is-moving:focus-within .reel-track, .reel.is-paused .reel-track { animation-play-state: paused; }
+    @keyframes reel { to { transform: translateX(-50%); } }
+    .reel-ctl { display: flex; justify-content: center; margin-top: 6px; }
+    .reel-ctl .chip-btn::before { display: none; }
+    .fold-grid { display: grid; gap: 28px; margin-top: clamp(56px, 8vw, 96px); align-items: end; }
+    @media (min-width: 920px) { .fold-grid { grid-template-columns: 1.45fr 1fr; gap: 40px; } }
+    .fold-pair { display: grid; grid-template-columns: 1.35fr 1fr; gap: clamp(12px, 2vw, 24px); align-items: end; }
+    .fold { background: #0D110F; padding: clamp(6px, 1vw, 10px); border-radius: clamp(16px, 2.4vw, 26px); box-shadow: var(--shadow); }
+    .fold img { border-radius: clamp(10px, 1.6vw, 18px); }
+    .fold-pair figcaption { margin-top: 10px; font-size: .85rem; color: var(--ink-2); text-align: center; }
+    .fold-copy { display: grid; gap: 14px; }
+    .fold-copy h3 { font-size: clamp(1.7rem, 3vw, 2.5rem); font-weight: 800; }
+    .fold-copy p { color: var(--ink-2); max-width: 40ch; }
+
+    /* ---------- End ---------- */
+    .end { padding: 0 var(--gutter) clamp(56px, 8vw, 96px); }
+    .end-in { max-width: var(--max); margin: 0 auto; background: var(--field); color: var(--field-ink); border-radius: clamp(28px, 4vw, 48px); padding: clamp(56px, 9vw, 120px) var(--gutter); display: grid; justify-items: center; text-align: center; gap: 22px; position: relative; overflow: hidden; }
+    .end-in::before { content: ""; position: absolute; inset: auto -10% -60% -10%; height: 100%; background: radial-gradient(closest-side, rgb(255 196 107 / .18), transparent); pointer-events: none; }
+    .end .mark { width: clamp(120px, 20vw, 180px); height: auto; filter: drop-shadow(0 24px 30px rgb(0 0 0 / .3)); }
+    .end .mark rect { fill: #0E7450; stroke: rgb(255 255 255 / .22); stroke-width: 10px; }
+    .end h2 { max-width: 14ch; }
+    .end p { color: var(--field-ink-2); max-width: 40ch; font-size: 1.1rem; }
+    .end a { color: var(--field-ink); font-weight: 650; }
+    .end :focus-visible { outline-color: var(--amber); }
+
+    /* ---------- Footer ---------- */
+    .foot { padding: 0 0 48px; font-size: .9rem; color: var(--ink-2); }
+    .foot-in { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 28px; }
+    .foot nav { display: flex; gap: 22px; margin-top: 10px; }
+    .foot nav a { color: var(--ink); }
+
+    /* ---------- Scroll-driven extras, where the browser has them ---------- */
+    @supports (animation-timeline: view()) {
+      @media (prefers-reduced-motion: no-preference) {
+        .tax-shot .phone { animation: tilt linear both; animation-timeline: view(); animation-range: entry 5% cover 45%; }
+        .fold { animation: unfold linear both; animation-timeline: view(); animation-range: entry 0% cover 35%; }
+        @keyframes tilt { from { opacity: 0; transform: translateY(80px) rotate(6deg) scale(.94); } }
+        @keyframes unfold { from { opacity: 0; transform: perspective(900px) rotateY(-24deg) translateY(30px); } }
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; transition-delay: 0s !important; }
+    }
   </style>
 </head>
 <body>
-<main>
-  <h1>Overtimely</h1>
-  <p>Hours, overtime and tips, week by week. No account. No ads. Your log stays on your phone.</p>
-  <p><a href="privacy.html">Privacy policy</a> · <a href="support.html">Support</a></p>
+<a class="skip" href="#main">Skip to content</a>
+<div class="meter" aria-hidden="true"><i></i><b></b></div>
+
+<header class="top" data-top>
+  <div class="wrap top-in">
+    <a class="brand" href="./">
+      <svg class="mark" viewBox="0 0 1024 1024" aria-hidden="true" focusable="false">
+        <rect width="1024" height="1024" rx="230" fill="#0E7450"/>
+        <circle cx="512" cy="512" r="250" fill="none" stroke="#fff" stroke-width="58"/>
+        <path class="mk-arc" d="M 512 262 A 250 250 0 0 1 753.5 447.3" pathLength="100" fill="none" stroke="#FFC46B" stroke-width="58" stroke-linecap="round"/>
+        <line x1="512" y1="512" x2="512" y2="352" stroke="#fff" stroke-width="46" stroke-linecap="round"/>
+        <line class="mk-hand" x1="512" y1="512" x2="512" y2="337" stroke="#fff" stroke-width="46" stroke-linecap="round"/>
+        <circle cx="512" cy="512" r="34" fill="#fff"/>
+      </svg>
+      <span>Overtimely</span>
+    </a>
+    <nav aria-label="Site">
+      <a class="wide" href="#week">How it works</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="support.html">Support</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- Hero: the Today screen, rebuilt so its clock runs. -->
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="wrap hero-in">
+      <div class="hero-copy">
+        <h1 id="hero-h"><span class="w" style="--i:0">See</span> <span class="w w-ot" style="--i:1">overtime</span> <span class="w" style="--i:2">coming.</span></h1>
+        <p class="lead">An hours tracker for hourly and tipped workers. Clock in, count every tip, and know what your overtime pays, week by week.</p>
+        <p class="terms">Free, with no account, no ads and no limit on entries.</p>
+        <!-- Availability. At release, replace this block (and the one in the last section) with the store links. -->
+        <div class="avail">
+          <p class="soon">Coming soon to iPhone and Android</p>
+          <a class="btn" href="#week">See a week add up</a>
+        </div>
+      </div>
+
+      <figure class="stage">
+        <svg class="dial" viewBox="0 0 1024 1024" aria-hidden="true" focusable="false" data-dial>
+          <circle cx="512" cy="512" r="470" fill="#0E7450"/>
+          <circle cx="512" cy="512" r="290" fill="none" stroke="rgb(255 255 255 / .25)" stroke-width="70"/>
+          <circle class="d-week" cx="512" cy="512" r="290" fill="none" stroke="#fff" stroke-width="70" pathLength="2400" transform="rotate(-90 512 512)" stroke-dasharray="2310 2400"/>
+          <circle class="d-ot" cx="512" cy="512" r="290" fill="none" stroke="#FFC46B" stroke-width="70" stroke-linecap="round" pathLength="2400" transform="rotate(-90 512 512)" stroke-dasharray="0 2400" opacity="0"/>
+          <line x1="512" y1="512" x2="512" y2="330" stroke="#fff" stroke-width="54" stroke-linecap="round"/>
+          <line class="d-hand" x1="512" y1="512" x2="512" y2="300" stroke="#fff" stroke-width="54" stroke-linecap="round" style="transform: rotate(346.5deg)"/>
+          <circle cx="512" cy="512" r="40" fill="#fff"/>
+        </svg>
+
+        <div class="phone" data-demo>
+          <div class="screen today" role="img" aria-label="Overtimely's Today screen during a sample shift: on the clock 5 hours 12 minutes since 9:00 AM, $104.00 estimated so far, and 38 hours 30 minutes this week, 1 hour 30 minutes until weekly overtime.">
+            <div class="t-in" aria-hidden="true">
+              <div class="t-sb"><span>9:41</span>
+                <svg viewBox="0 0 52 14"><path d="M9 3.2a9 9 0 0 1 6.4 2.6l1.4-1.4A11 11 0 0 0 9 1.2a11 11 0 0 0-7.8 3.2l1.4 1.4A9 9 0 0 1 9 3.2Zm0 4a5 5 0 0 1 3.5 1.4l1.4-1.4A7 7 0 0 0 9 5.2a7 7 0 0 0-4.9 2l1.4 1.4A5 5 0 0 1 9 7.2Zm0 4 2-2a3 3 0 0 0-4 0Z" fill="#111814"/><rect x="25" y="1.5" width="22" height="11" rx="3.2" fill="none" stroke="#34C759" stroke-width="1.5"/><rect x="27" y="3.5" width="18" height="7" rx="1.6" fill="#34C759"/><rect x="48.2" y="5" width="1.8" height="4" rx=".9" fill="#34C759"/></svg>
+              </div>
+              <div class="t-gear"><svg viewBox="0 0 24 24" fill="none" stroke="#0E7450" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.6M12 18.9v2.6M21.5 12h-2.6M5.1 12H2.5M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8M18.7 18.7l-1.8-1.8M7.1 7.1 5.3 5.3"/><circle cx="12" cy="12" r="6.6"/></svg></div>
+              <p class="t-title">Today</p>
+              <p class="t-job">Riverside Warehouse · Picker</p>
+              <p class="t-on">On the clock</p>
+              <p class="t-time" data-timer>5h 12m</p>
+              <p class="t-since">Since 9:00 AM<br><b data-est>$104.00</b> estimated so far</p>
+              <div class="t-btn out"><i></i>Clock out</div>
+              <div class="t-btn brk"><i></i>Start break</div>
+              <div class="t-card" data-wcard>
+                <div class="t-row"><span>This week <small>so far</small></span><b data-wk>38h 30m</b></div>
+                <div class="t-bar"><i class="r" data-wr style="width: 96.25%"></i><i class="o" data-wo style="width: 0%"></i></div>
+                <p class="t-left" data-left>1h 30m until weekly overtime (over 40h)</p>
+              </div>
+              <div class="t-card">
+                <div class="t-row"><span>Today's shifts</span></div>
+                <div class="t-shift"><span>9:00 AM – now</span><b>running ›</b></div>
+              </div>
+              <div class="t-tabs">
+                <span class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#0E7450"/><path d="M12 6.5V12h-4" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>Today</span>
+                <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#111814"/><text x="12" y="16.6" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="system-ui">$</text></svg>Pay</span>
+                <span><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="19" rx="3.5" fill="#111814"/><rect x="2" y="3" width="20" height="5" rx="2.5" fill="#111814"/><g fill="#fff"><circle cx="7" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="17" cy="12" r="1.2"/><circle cx="7" cy="16.5" r="1.2"/><circle cx="12" cy="16.5" r="1.2"/><circle cx="17" cy="16.5" r="1.2"/></g></svg>History</span>
+                <span><svg viewBox="0 0 24 24" fill="#111814"><rect x="2" y="11" width="6" height="11" rx="1.6"/><rect x="9" y="6" width="6" height="16" rx="1.6"/><rect x="16" y="2" width="6" height="20" rx="1.6"/></svg>Year</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <figcaption>
+          <span>A sample shift. Here the clock runs a minute every second.</span>
+          <button type="button" class="chip-btn" data-skip hidden>Skip to overtime</button>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- The week: Sunday to Saturday, Nov 1 - Nov 7, 9h a day Monday to Friday (the app's own sample week). -->
+  <section class="week" id="week" aria-labelledby="week-h" data-week>
+    <div class="wrap week-head">
+      <h2 id="week-h">Overtime the way payroll counts it.</h2>
+      <p class="lead">Overtimely counts each workweek from the day and time your employer's week starts. Here's one week, nine hours a day, Monday to Friday.</p>
+    </div>
+    <div class="week-track">
+      <div class="week-stick">
+        <div class="wrap week-grid">
+          <div class="copycol">
+            <ol class="daynav" aria-hidden="true">
+              <li>Mon</li><li>Tue</li><li>Wed</li><li>Thu</li><li>Fri</li>
+            </ol>
+            <ol class="days">
+              <li>
+                <span class="dname">Monday</span>
+                <h3>Clock in with one tap.</h3>
+                <p>Or from a widget on your Home Screen. While a shift runs, Clock out on the Lock Screen (iPhone) or in the notification (Android) takes you straight to saving it.</p>
+              </li>
+              <li>
+                <span class="dname">Tuesday</span>
+                <h3>Take your break.</h3>
+                <p>Start and end breaks as you go. Unpaid breaks come off your paid time, and nothing is taken off without you seeing it.</p>
+              </li>
+              <li>
+                <span class="dname">Wednesday</span>
+                <h3>Forgot to clock in?</h3>
+                <p>Add the shift by hand. As many jobs and roles as you need, each with its own rates.</p>
+              </li>
+              <li>
+                <span class="dname">Thursday</span>
+                <h3>Watch the week add up.</h3>
+                <p>Today shows this week's hours and the time left before weekly overtime starts, so it never catches you by surprise.</p>
+              </li>
+              <li>
+                <span class="dname">Friday</span>
+                <h3>Hour 41 is overtime.</h3>
+                <p>Federal 40-hour weekly overtime, California daily overtime and double time, and Alaska's rules. Bonuses and shift differentials go into your regular rate, so the overtime on them is counted too.</p>
+              </li>
+            </ol>
+          </div>
+
+          <div class="paycard over" data-paycard role="img" aria-label="The Pay screen for the week of Nov 1 to Nov 7, federal rules: 45 hours worked, 40 hours regular for $800.00 and 5 hours overtime at 1.5 times for $150.00, an estimated gross of $950.00.">
+            <div aria-hidden="true">
+              <div class="pc-top"><b>Week of Nov 1 – Nov 7</b><span>Federal · rules as of Nov 2026</span></div>
+              <p class="pc-lab">Estimated gross</p>
+              <p class="pc-gross num" data-gross>$950.00</p>
+              <div class="pc-bar" data-bar><i class="reg"></i><i class="ot"></i><span class="tick"><span>40h</span></span></div>
+              <p class="pc-status" data-status>5h 00m overtime</p>
+              <dl class="pc-rows">
+                <div><dt>Regular</dt><dd data-rh>40h 00m</dd><dd data-rp>$800.00</dd></div>
+                <div class="otrow"><dt>Overtime (1.5×)</dt><dd data-oh>5h 00m</dd><dd data-op>$150.00</dd></div>
+              </dl>
+              <div class="pc-days">
+                <div><b>S</b><span class="col"><i class="g" style="--g:0"></i></span><small>–</small></div>
+                <div data-day><b>M</b><span class="col"><i class="g"></i><i class="s"></i></span><small>9h 00m</small></div>
+                <div data-day><b>T</b><span class="col"><i class="g"></i><i class="s"></i></span><small>9h 00m</small></div>
+                <div data-day><b>W</b><span class="col"><i class="g"></i><i class="s"></i></span><small>9h 00m</small></div>
+                <div data-day><b>T</b><span class="col"><i class="g"></i><i class="s"></i></span><small>9h 00m</small></div>
+                <div data-day class="ot"><b>F</b><span class="col"><i class="g" style="--g:.4444"></i><i class="s" style="--s:.5556"></i></span><small>9h 00m</small></div>
+                <div><b>S</b><span class="col"><i class="g" style="--g:0"></i></span><small>–</small></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Paycheck: "How was this worked out?" -->
+  <section class="pay" aria-labelledby="pay-h">
+    <div class="wrap pay-grid">
+      <div class="pay-copy">
+        <h2 id="pay-h">Check your paycheck.</h2>
+        <p>Every week shows an estimated gross: regular pay, overtime and the overtime premium. Tap <span class="q">How was this worked out?</span> to see every hour, rate and premium, line by line.</p>
+        <p>More than one rate in a week? The regular rate is the weighted average. Totals follow your real pay period, weekly, every two weeks, twice a month or monthly, with the pay date.</p>
+      </div>
+      <div class="printer" data-reveal>
+        <div class="slot" aria-hidden="true"></div>
+        <div class="feed">
+          <div class="paper" role="img" aria-label="The working for the week of Nov 1 to Nov 7: 45 hours worked at a regular rate of $20.00 an hour. The first 40 hours at $20.00 come to $800.00 and the 5 hours over 40 at $30.00 come to $150.00, an estimated gross of $950.00. Overtime premium $50.00. Overtime that may qualify for the federal deduction $50.00.">
+            <div aria-hidden="true">
+              <p class="pp-t">The working</p>
+              <p class="pp-w">Week of Nov 1 – Nov 7</p>
+              <p class="pp-s">45h 00m worked this workweek (Sun 12:00 AM – Sat 11:59 PM).</p>
+              <ul class="lines">
+                <li><span>Hours worked</span><b>45h 00m</b></li>
+                <li><span>Regular rate</span><b>$20.00 an hour</b></li>
+                <li class="gap"><span>First 40h 00m × $20.00</span><b>$800.00</b></li>
+                <li><span>5h 00m over 40 × $30.00</span><b>$150.00</b></li>
+                <li class="total"><span>Estimated gross</span><b>$950.00</b></li>
+                <li class="gap"><span>Overtime premium<small>5h × half of $20.00</small></span><b>$50.00</b></li>
+                <li><span>Overtime that may qualify (federal)<small>5h over 40 × half of $20.00</small></span><b>$50.00</b></li>
+              </ul>
+              <p class="pp-f">Federal weekly overtime rule (over 40 hours in a workweek). Rules as of Nov 2026. An estimate from the hours and rates you entered.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tips: the app's tipped sample week, Nov 8 - Nov 14. -->
+  <section class="tips" aria-labelledby="tips-h">
+    <div class="wrap tips-grid">
+      <div class="tips-copy">
+        <h2 id="tips-h">Count every tip.</h2>
+        <p>Log cash tips, card tips, tip pools and tip-outs with every shift. Overtimely knows tipped wages and the tip credit, with your state's minimum wage, and shows what you made per hour with tips.</p>
+      </div>
+      <div class="tipcard" data-reveal role="img" aria-label="A tipped week, Nov 8 to Nov 14: an estimated gross of $742.75 including tips. Regular 40 hours $85.20, overtime 10 hours at 1.5 times $57.55, tips $600.00. $14.86 an hour with tips.">
+        <div aria-hidden="true">
+          <p class="tc-w">Week of Nov 8 – Nov 14</p>
+          <p class="tc-lab">Estimated gross</p>
+          <p class="tc-gross num" data-count="742.75">$742.75</p>
+          <p class="tc-sub">Includes your tips.</p>
+          <div class="tc-drop">
+            <span style="--i:0; --x:30%">Cash</span>
+            <span style="--i:1; --x:46%">Card</span>
+            <span style="--i:2; --x:62%">Pool</span>
+            <span style="--i:3; --x:76%">Tip-out</span>
+          </div>
+          <div class="tc-bar"><i class="a" style="--w:11.47%"></i><i class="b" style="--w:7.75%"></i><i class="c" style="--w:80.78%"></i></div>
+          <dl class="tc-rows">
+            <div><dt>Regular</dt><dd>40h 00m</dd><dd>$85.20</dd></div>
+            <div><dt>Overtime (1.5×)</dt><dd>10h 00m</dd><dd>$57.55</dd></div>
+            <div><dt>Tips<small>Cash, card and pool tips, after tip-out.</small></dt><dd></dd><dd>$600.00</dd></div>
+          </dl>
+          <div class="tc-ph"><span>Per hour with tips</span><b data-count="14.86">$14.86</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tax time -->
+  <section class="tax" aria-labelledby="tax-h">
+    <div class="wrap tax-grid">
+      <div class="tax-copy">
+        <h2 id="tax-h">Ready for tax time.</h2>
+        <p>See the overtime and tips that may qualify for the federal overtime and tips deductions for 2025 to 2028, by the date you worked and by pay date. Compare them with your W-2 when it arrives.</p>
+        <div class="years" aria-hidden="true"><span>2025</span><span class="now">2026</span><span>2027</span><span>2028</span></div>
+        <p class="tax-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.2v.1" stroke-linecap="round"/></svg>Estimates only. Not tax advice. Not affiliated with the IRS or any government agency.</p>
+      </div>
+      <figure class="tax-shot">
+        <div class="phone"><div class="screen"><img src="img/phone-06-year.webp" width="600" height="1305" loading="lazy" decoding="async" alt="The Year screen for 2026: 135 hours, an estimated gross of $2,850.00, and overtime that may qualify for the federal deduction of $150.00 by date worked and $100.00 by pay date."></div></div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Your hours stay yours: matches privacy.html as it now stands. -->
+  <section class="own" aria-labelledby="own-h">
+    <div class="wrap own-grid">
+      <div class="own-copy">
+        <h2 id="own-h">Your hours stay yours.</h2>
+        <p class="first">No account and no sign-up. Your log is stored on your phone, and we never receive it.</p>
+        <ul class="own-list">
+          <li><strong>Back up when you choose.</strong>Tap to save a backup to your own iCloud or Google Drive, or to a file you keep. A backup file restores on iPhone or Android.</li>
+          <li><strong>Take it with you.</strong>Export a PDF timesheet or a CSV for any pay period, or for the whole year.</li>
+          <li><strong>Nothing to sell you.</strong>No ads, no tracking and no limit on entries.</li>
+        </ul>
+        <p><a href="privacy.html">Read the privacy policy</a></p>
+      </div>
+      <div class="timecard" data-reveal role="img" aria-label="A time card for Nov 1 to Nov 7: in at 8:30 AM and out at 6:00 PM Monday to Friday, with a 30 minute unpaid break each day, 9 hours paid a day and 45 hours in all, stamped kept on this phone.">
+        <div aria-hidden="true">
+          <div class="tcd-head"><b>Time card</b><span>Nov 1 – Nov 7</span></div>
+          <table class="tcd">
+            <thead><tr><th>Day</th><th>In</th><th>Out</th><th>Break</th><th>Paid</th></tr></thead>
+            <tbody>
+              <tr><td>Mon</td><td><span class="st" style="--i:0; --r:-2deg">8:30 AM</span></td><td><span class="st" style="--i:1; --r:1deg">6:00 PM</span></td><td>30m</td><td>9h 00m</td></tr>
+              <tr><td>Tue</td><td><span class="st" style="--i:2; --r:1.5deg">8:30 AM</span></td><td><span class="st" style="--i:3; --r:-1deg">6:00 PM</span></td><td>30m</td><td>9h 00m</td></tr>
+              <tr><td>Wed</td><td><span class="st" style="--i:4; --r:-1deg">8:30 AM</span></td><td><span class="st" style="--i:5; --r:2deg">6:00 PM</span></td><td>30m</td><td>9h 00m</td></tr>
+              <tr><td>Thu</td><td><span class="st" style="--i:6; --r:2deg">8:30 AM</span></td><td><span class="st" style="--i:7; --r:-2deg">6:00 PM</span></td><td>30m</td><td>9h 00m</td></tr>
+              <tr><td>Fri</td><td><span class="st" style="--i:8; --r:-1.5deg">8:30 AM</span></td><td><span class="st" style="--i:9; --r:1deg">6:00 PM</span></td><td>30m</td><td>9h 00m</td></tr>
+            </tbody>
+            <tfoot><tr><td colspan="4">Total</td><td>45h 00m</td></tr></tfoot>
+          </table>
+          <p class="kept">Kept on<br>this phone</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Phones -->
+  <section class="phones" aria-labelledby="phones-h">
+    <div class="wrap phones-head">
+      <h2 id="phones-h">Made for every phone.</h2>
+      <p class="lead">iPhone and Android, at the largest text sizes, with VoiceOver and TalkBack.</p>
+    </div>
+    <div class="reel-wrap">
+      <div class="reel" data-reel tabindex="0" role="region" aria-label="Screens from Overtimely">
+        <ul class="reel-track">
+          <li><figure><div class="phone"><div class="screen"><img src="img/phone-01-today-running.webp" width="600" height="1305" loading="lazy" decoding="async" alt="Today, with a shift running: 5h 12m, $104.00 estimated so far, and 7h 48m until weekly overtime."></div></div><figcaption>See overtime coming</figcaption></figure></li>
+          <li><figure><div class="phone"><div class="screen"><img src="img/phone-05-tips.webp" width="600" height="1305" loading="lazy" decoding="async" alt="Pay for a tipped week: $742.75 estimated gross, including $600.00 in tips."></div></div><figcaption>Count every tip</figcaption></figure></li>
+          <li><figure><div class="phone"><div class="screen"><img src="img/phone-02-week-overtime.webp" width="600" height="1305" loading="lazy" decoding="async" alt="Pay for the week of Nov 1 to Nov 7: $950.00, 40 hours regular and 5 hours overtime."></div></div><figcaption>Know your overtime pay</figcaption></figure></li>
+          <li><figure><div class="phone"><div class="screen"><img src="img/phone-03-worked-out.webp" width="600" height="1305" loading="lazy" decoding="async" alt="The working for that week, line by line."></div></div><figcaption>Check your paycheck</figcaption></figure></li>
+          <li><figure><div class="phone"><div class="screen"><img src="img/phone-06-year.webp" width="600" height="1305" loading="lazy" decoding="async" alt="The Year screen with overtime that may qualify for the federal deduction."></div></div><figcaption>Ready for tax time</figcaption></figure></li>
+          <li><figure><div class="phone"><div class="screen"><img src="img/phone-04-pay-period.webp" width="600" height="1305" loading="lazy" decoding="async" alt="A pay period, Nov 8 to Nov 21, with payday on Nov 27: $1,530.00."></div></div><figcaption>Know what payday brings</figcaption></figure></li>
+          <li><figure><div class="phone"><div class="screen"><img src="img/phone-08-backup.webp" width="600" height="1305" loading="lazy" decoding="async" alt="Backup and restore, with a backup file you keep."></div></div><figcaption>Your hours stay yours</figcaption></figure></li>
+        </ul>
+      </div>
+      <div class="reel-ctl"><button type="button" class="chip-btn" data-reel-btn aria-pressed="false" hidden>Pause</button></div>
+    </div>
+
+    <div class="wrap fold-grid">
+      <div class="fold-pair">
+        <figure><div class="fold"><img src="img/duo-open-week.webp" width="1400" height="985" loading="lazy" decoding="async" alt="The Pay screen on iPhone Duo, open, with the week's total and its rows side by side."></div><figcaption>iPhone Duo, open</figcaption></figure>
+        <figure><div class="fold"><img src="img/android-fold-week.webp" width="1000" height="1037" loading="lazy" decoding="async" alt="The Pay screen on an Android foldable, unfolded."></div><figcaption>Android foldable, unfolded</figcaption></figure>
+      </div>
+      <div class="fold-copy">
+        <h3>Unfold for more room.</h3>
+        <p>On iPhone Duo and Android foldables, open the phone for a wider view. Nothing you typed is lost.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- End. At release, replace the availability line with the store links. -->
+  <section class="end" aria-labelledby="end-h">
+    <div class="end-in">
+      <svg class="mark" viewBox="0 0 1024 1024" aria-hidden="true" focusable="false" data-reveal>
+        <rect width="1024" height="1024" rx="230"/>
+        <circle cx="512" cy="512" r="250" fill="none" stroke="#fff" stroke-width="58"/>
+        <path class="mk-arc" d="M 512 262 A 250 250 0 0 1 753.5 447.3" pathLength="100" fill="none" stroke="#FFC46B" stroke-width="58" stroke-linecap="round"/>
+        <line x1="512" y1="512" x2="512" y2="352" stroke="#fff" stroke-width="46" stroke-linecap="round"/>
+        <line class="mk-hand" x1="512" y1="512" x2="512" y2="337" stroke="#fff" stroke-width="46" stroke-linecap="round"/>
+        <circle cx="512" cy="512" r="34" fill="#fff"/>
+      </svg>
+      <h2 id="end-h">Coming soon to iPhone and Android.</h2>
+      <p>Free, with no account and no ads.</p>
+      <p>Questions? Email <a href="mailto:support@karmafy.com.au">support@karmafy.com.au</a>.</p>
+    </div>
+  </section>
 </main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p>Estimates only - not legal or tax advice.</p>
+    <p>Overtimely isn't affiliated with the IRS, the US Department of Labor or any government agency.</p>
+    <p>Every figure is an estimate of gross pay from the hours and rates you enter. The pay rules come from the U.S. Department of Labor, the IRS and the California and Alaska labor departments, and the app shows the date of the rules it uses.</p>
+    <nav aria-label="Footer"><a href="privacy.html">Privacy policy</a><a href="support.html">Support</a></nav>
+  </div>
+</footer>
+
+<script>
+(() => {
+  'use strict';
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (s, c = document) => c.querySelector(s);
+  const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const hm = (min) => { const m = Math.max(0, Math.round(min)); return Math.floor(m / 60) + 'h ' + String(m % 60).padStart(2, '0') + 'm'; };
+  const usd = (v) => '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  /* ---- Hero: a sample shift whose clock runs a minute every second ---- */
+  const demo = $('[data-demo]');
+  if (demo) {
+    const SHIFT0 = 312;          // 5h 12m on the clock
+    const WEEK0 = 2310;          // 38h 30m this week
+    const OT = 2400;             // 40h
+    const SPAN = 240;            // runs to 42h 30m: the spec's S10-overtime state
+    const ui = {
+      timer: $('[data-timer]', demo), est: $('[data-est]', demo), wk: $('[data-wk]', demo),
+      wr: $('[data-wr]', demo), wo: $('[data-wo]', demo), left: $('[data-left]', demo), card: $('[data-wcard]', demo),
+    };
+    const dial = $('[data-dial]');
+    const dWeek = dial && $('.d-week', dial), dOt = dial && $('.d-ot', dial), dHand = dial && $('.d-hand', dial);
+    const btn = $('[data-skip]');
+    let t = 0, shown = -1, speed = 1, raf = 0, last = 0, visible = true, wasOver = false, ready = false;
+
+    const render = (minutes) => {
+      const m = Math.floor(minutes);
+      if (m === shown) return;
+      shown = m;
+      const shift = SHIFT0 + m, week = WEEK0 + m;
+      ui.timer.textContent = hm(shift);
+      // As in the app (JobPay.payRate): paid time at the shift's rate. The overtime premium shows on Pay, not here.
+      ui.est.textContent = usd(Math.round(shift * 20 / 60 * 100) / 100);
+      ui.wk.textContent = hm(week);
+      const scale = Math.max(week, OT);
+      ui.wr.style.width = (Math.min(week, OT) / scale * 100) + '%';
+      ui.wo.style.width = (Math.max(0, week - OT) / scale * 100) + '%';
+      const over = week > OT;
+      ui.left.textContent = over ? hm(week - OT) + ' overtime' : hm(OT - week) + ' until weekly overtime (over 40h)';
+      ui.card.classList.toggle('is-over', over);
+      if (over && !wasOver) { ui.card.classList.add('flash'); setTimeout(() => ui.card.classList.remove('flash'), 900); }
+      wasOver = over;
+      if (dial) {
+        dHand.style.transform = 'rotate(' + (week / OT * 360) + 'deg)';
+        dWeek.setAttribute('stroke-dasharray', Math.min(week, OT) + ' 2400');
+        dOt.setAttribute('stroke-dasharray', Math.max(0, week - OT) + ' 2400');
+        dOt.setAttribute('opacity', over ? '1' : '0');
+      }
+    };
+
+    const stop = () => { cancelAnimationFrame(raf); raf = 0; last = 0; };
+    const finish = () => { stop(); btn.textContent = 'Start again'; btn.dataset.state = 'done'; };
+    const frame = (now) => {
+      if (!last) last = now;
+      t = Math.min(SPAN, t + (now - last) / 1000 * speed);
+      last = now;
+      render(t);
+      if (t >= SPAN) { finish(); return; }
+      raf = requestAnimationFrame(frame);
+    };
+    const play = () => { if (ready && !raf && visible && !reduce && t < SPAN && !document.hidden) raf = requestAnimationFrame(frame); };
+
+    btn.hidden = false;
+    btn.addEventListener('click', () => {
+      if (btn.dataset.state === 'done') {
+        t = 0; shown = -1; speed = 1; wasOver = false; render(0);
+        btn.textContent = 'Skip to overtime'; delete btn.dataset.state;
+        play();
+        return;
+      }
+      if (reduce) { t = SPAN; render(t); finish(); return; }
+      speed = 55;
+      ready = true;
+      play();
+    });
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? play() : stop(); }).observe(demo);
+    }
+    document.addEventListener('visibilitychange', () => { document.hidden ? stop() : play(); });
+    setTimeout(() => { ready = true; play(); }, 1600);
+  }
+
+  /* ---- The week: scroll through Monday to Friday ---- */
+  const week = $('[data-week]');
+  const card = $('[data-paycard]');
+  let updateWeek = null;
+  // Short screens (a phone held sideways) keep the plain list: the pinned card and a day's words wouldn't both fit.
+  if (week && card && !reduce && window.matchMedia('(min-height: 560px)').matches) {
+    week.classList.add('is-scrolly');
+    card.classList.remove('over');
+    const track = $('.week-track', week);
+    const steps = $$('.days li', week);
+    const pills = $$('.daynav li', week);
+    const days = $$('[data-day]', card);
+    const bar = $('[data-bar]', card);
+    const out = {
+      gross: $('[data-gross]', card), status: $('[data-status]', card),
+      rh: $('[data-rh]', card), rp: $('[data-rp]', card), oh: $('[data-oh]', card), op: $('[data-op]', card),
+    };
+    let lastMin = -1, lastStep = -1;
+    updateWeek = () => {
+      const r = track.getBoundingClientRect();
+      const total = track.offsetHeight - window.innerHeight;
+      const p = clamp(-r.top / Math.max(1, total));
+      const min = Math.round(2700 * clamp((p - .05) / .85));
+      if (min !== lastMin) {
+        lastMin = min;
+        const reg = Math.min(min, 2400), ot = Math.max(0, min - 2400);
+        out.gross.textContent = usd(Math.round((reg / 3 + ot / 2) * 100) / 100);
+        out.rh.textContent = hm(reg); out.rp.textContent = usd(Math.round(reg / 3 * 100) / 100);
+        out.oh.textContent = hm(ot); out.op.textContent = usd(ot / 2);
+        out.status.textContent = ot > 0 ? hm(ot) + ' overtime' : hm(2400 - min) + ' until weekly overtime (over 40h)';
+        bar.style.setProperty('--reg', reg / 2400);
+        bar.style.setProperty('--ot', ot / 300);
+        card.classList.toggle('over', ot > 0);
+        days.forEach((d, i) => {
+          const start = i * 540;
+          const day = clamp(min - start, 0, 540);
+          const g = clamp(Math.min(min, 2400) - start, 0, 540);
+          const s = day - g;
+          d.style.setProperty('--g', g / 540);
+          d.style.setProperty('--s', s / 540);
+          $('small', d).textContent = day > 0 ? hm(day) : '–';
+          d.classList.toggle('ot', s > 0);
+        });
+      }
+      const step = min <= 0 ? 0 : Math.min(4, Math.floor((min - 1) / 540));
+      if (step !== lastStep) {
+        lastStep = step;
+        steps.forEach((s, i) => s.classList.toggle('is-on', i === step));
+        pills.forEach((s, i) => {
+          s.classList.toggle('is-on', i === step);
+          s.classList.toggle('done', i < step);
+          s.classList.toggle('ot', i === 4);
+        });
+      }
+    };
+    $$('[data-day] .g, [data-day] .s', card).forEach((el) => el.removeAttribute('style'));
+  }
+
+  /* ---- The page's own week meter, and the header's edge ---- */
+  const meter = $('.meter');
+  const top = $('[data-top]');
+  let ticking = false;
+  const onScroll = () => {
+    ticking = false;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const p = clamp(window.scrollY / Math.max(1, max));
+    meter.style.setProperty('--reg', Math.min(p, .88889) / .88889);
+    meter.style.setProperty('--ot', Math.max(0, p - .88889) / .11111);
+    top.classList.toggle('is-scrolled', window.scrollY > 8);
+    if (updateWeek) updateWeek();
+  };
+  const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } };
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue);
+  onScroll();
+
+  /* ---- Count-ups and reveals: the receipt prints, tips drop in, the time card is stamped ---- */
+  const counters = reduce ? [] : $$('[data-count]');
+  counters.forEach((el) => { el.textContent = usd(0); });
+  const countUp = (el) => {
+    const to = parseFloat(el.dataset.count), t0 = performance.now(), dur = 1500;
+    const step = (now) => {
+      const k = clamp((now - t0) / dur);
+      el.textContent = usd(Math.round(to * (1 - Math.pow(1 - k, 3)) * 100) / 100);
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  const reveal = (el) => {
+    el.classList.add('on');
+    $$('[data-count]', el).forEach((c) => { if (counters.includes(c)) setTimeout(() => countUp(c), 250); });
+  };
+  const targets = $$('[data-reveal]');
+  if (reduce || !('IntersectionObserver' in window)) {
+    targets.forEach(reveal);
+  } else {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { reveal(e.target); io.unobserve(e.target); } });
+    }, { threshold: .35 });
+    targets.forEach((el) => io.observe(el));
+  }
+
+  /* ---- The reel of screens: moves on its own, with a pause button ---- */
+  const reel = $('[data-reel]');
+  const reelBtn = $('[data-reel-btn]');
+  if (reel && !reduce) {
+    const list = $('.reel-track', reel);
+    Array.from(list.children).forEach((li) => {
+      const copy = li.cloneNode(true);
+      copy.setAttribute('aria-hidden', 'true');
+      $$('img', copy).forEach((img) => { img.alt = ''; });
+      list.appendChild(copy);
+    });
+    reel.classList.add('is-moving');
+    reel.removeAttribute('tabindex');
+    reelBtn.hidden = false;
+    reelBtn.addEventListener('click', () => {
+      const paused = reel.classList.toggle('is-paused');
+      reelBtn.setAttribute('aria-pressed', String(paused));
+      reelBtn.textContent = paused ? 'Play' : 'Pause';
+    });
+  }
+})();
+</script>
 </body>
 </html>
